@@ -22,7 +22,8 @@ export default function App() {
         <div>
           <h1>股东会议案表决（虚构演示）</h1>
           <div className="sub">
-            登记日名册固定 · 按份额防双花 · 预签凭据/在线核验双路 · 截止封存后仅复核
+            登记日名册固定 · 按份额防双花 · 预签凭据/在线核验双路 · 截止封存后仅复核 ·
+            章程互斥修订联署（全份支持一份、双口径受理）
           </div>
         </div>
         <div className="identity">

@@ -2,6 +2,16 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { api } from "../api";
 import { useAuth } from "../auth";
 import {
+  AmendmentDenialsCard,
+  AmendmentGroupPicker,
+  AmendmentNotesCard,
+  AmendmentOverview,
+  AmendmentReviewCard,
+  DraftsTable,
+  ShareholderAmendmentCard,
+} from "../amendments/AmendmentPanels";
+import { useAmendmentData } from "../amendments/useAmendments";
+import {
   Card,
   CHOICE_LABEL,
   DenialsPanel,
@@ -72,6 +82,8 @@ export default function ShareholderView() {
     const t = setInterval(refresh, 5000);
     return () => clearInterval(t);
   }, [refresh]);
+
+  const amendment = useAmendmentData("shareholder");
 
   if (!person) return null;
 
@@ -173,6 +185,30 @@ export default function ShareholderView() {
       <BallotsTable ballots={ballots} personMap={personMap} />
 
       {sealed && <ReviewPanel pid={pid} onChange={() => notice.run(refresh)} notice={notice} />}
+
+      <Card title="章程修订联署办理（同一条款互斥修订；全份支持一份，不拆分不重复计）">
+        <AmendmentGroupPicker groups={amendment.groups} value={amendment.gid} onChange={amendment.setGid} />
+        {amendment.view && (
+          <div className="grid">
+            <AmendmentOverview view={amendment.view} />
+            <DraftsTable view={amendment.view} personMap={personMap} />
+            <ShareholderAmendmentCard
+              view={amendment.view}
+              endorsements={amendment.endorsements}
+              reload={amendment.reload}
+            />
+            <AmendmentReviewCard
+              view={amendment.view}
+              reviews={amendment.reviews}
+              reload={amendment.reload}
+            />
+            <div className="grid cols-2">
+              <AmendmentNotesCard notes={amendment.notes} />
+              <AmendmentDenialsCard denials={amendment.denials} />
+            </div>
+          </div>
+        )}
+      </Card>
 
       <div className="grid cols-2">
         <NotesPanel notes={notes} />

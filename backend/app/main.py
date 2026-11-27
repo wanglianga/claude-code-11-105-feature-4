@@ -8,7 +8,7 @@ from fastapi.responses import JSONResponse
 
 from .config import get_settings
 from .database import Base, SessionLocal, engine
-from .routers import auth, comms, delegations, meeting, reviews, votes
+from .routers import amendments, auth, comms, delegations, meeting, reviews, votes
 from .seed import seed_demo_data
 
 settings = get_settings()
@@ -57,4 +57,5 @@ app.include_router(meeting.router)
 app.include_router(delegations.router)
 app.include_router(votes.router)
 app.include_router(reviews.router)
+app.include_router(amendments.router)
 app.include_router(comms.router)

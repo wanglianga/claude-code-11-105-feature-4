@@ -228,6 +228,7 @@ class AttendanceApproveIn(BaseModel):
 class NoteOut(BaseModel):
     id: int
     proposal_id: int | None
+    amendment_group_id: int | None
     recipient_id: int | None
     title: str
     body: str
@@ -262,3 +263,123 @@ class AvailableShareOut(BaseModel):
     proxy_available_breakdown: list[dict]
     self_used: int
     proxy_used_breakdown: list[dict]
+
+
+# ============================================================ 章程修订联署
+class DraftCreateIn(BaseModel):
+    group_id: int
+    code: str = Field(min_length=1, max_length=16)
+    title: str = Field(min_length=1, max_length=200)
+    text: str = Field(min_length=1)
+
+
+class DraftIdIn(BaseModel):
+    draft_id: int
+
+
+class DraftReviseIn(BaseModel):
+    draft_id: int
+    new_text: str = Field(min_length=1)
+    change_kind: str = Field(description="substantive（实质修改）| cosmetic（排版修复）")
+    diff_note: str = ""
+
+
+class EndorsementSignIn(BaseModel):
+    group_id: int
+    preference: list[str] = Field(description="有序备选清单，第 1 位为首选；只给首选时长度为 1")
+    mode: str = Field(default="preference_list",
+                      description="preference_list | first_choice_lock")
+
+
+class EndorsementWithdrawIn(BaseModel):
+    group_id: int
+
+
+class EndorsementOut(BaseModel):
+    id: int
+    group_id: int
+    shareholder: PersonOut
+    preference: list[str]
+    bound_revisions: dict
+    shares_locked: int
+    mode: str
+    status: str
+    status_note: str | None
+    signed_at: datetime
+    withdrawn_at: datetime | None
+
+
+class ContentReviewIn(BaseModel):
+    draft_id: int
+    verdict: str = Field(description="passed | rejected")
+    note: str | None = None
+
+
+class EligibilityIn(BaseModel):
+    group_id: int
+    person_code: str
+    suspend: bool
+    reason: str = "名册资格暂停（虚构）"
+
+
+class GroupDeadlineIn(BaseModel):
+    group_id: int
+    new_deadline: datetime = Field(description="ISO8601，带时区")
+
+
+class AmendmentReviewCreateIn(BaseModel):
+    group_id: int
+    draft_id: int | None = None
+    title: str = Field(min_length=1, max_length=200)
+    detail: str
+
+
+class AmendmentReviewResolveIn(BaseModel):
+    case_id: int
+    resolution: str = Field(min_length=1)
+
+
+class AmendmentReviewOut(BaseModel):
+    id: int
+    group_id: int
+    draft_id: int | None
+    requester_id: int
+    title: str
+    detail: str
+    status: str
+    resolution: str | None
+    created_at: datetime
+    resolved_at: datetime | None
+
+    model_config = {"from_attributes": True}
+
+
+class TextHistoryOut(BaseModel):
+    id: int
+    draft_id: int
+    old_revision: int
+    new_revision: int
+    change_kind: str
+    old_text: str
+    new_text: str
+    diff_note: str
+    changed_by: int
+    created_at: datetime
+
+    model_config = {"from_attributes": True}
+
+
+class AcceptanceRecordOut(BaseModel):
+    id: int
+    group_id: int
+    draft_id: int
+    first_choice_shares: int
+    first_choice_supporters: int
+    arranged_shares: int
+    arranged_supporters: int
+    arranged_assignments: list[dict]
+    content_ready: bool
+    endorsement_ready: bool
+    register_ready: bool
+    missing_reasons: list[str]
+    decision: str

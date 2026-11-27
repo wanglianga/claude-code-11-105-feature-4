@@ -1,6 +1,16 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { api } from "../api";
 import {
+  AmendmentDenialsCard,
+  AmendmentGroupPicker,
+  AmendmentNotesCard,
+  AmendmentOverview,
+  AmendmentReviewCard,
+  DraftsTable,
+  SecretaryAmendmentCard,
+} from "../amendments/AmendmentPanels";
+import { useAmendmentData } from "../amendments/useAmendments";
+import {
   Card,
   CHOICE_LABEL,
   DenialsPanel,
@@ -72,6 +82,8 @@ export default function SecretaryView() {
     const t = setInterval(refresh, 5000);
     return () => clearInterval(t);
   }, [refresh]);
+
+  const amendment = useAmendmentData("secretary");
 
   return (
     <div className="grid">
@@ -228,6 +240,30 @@ export default function SecretaryView() {
       </Card>
 
       <DenialsPanel denials={denials} />
+
+      <Card title="章程修订互斥提案：联署征集与议程受理办理（虚构规则）">
+        <AmendmentGroupPicker groups={amendment.groups} value={amendment.gid} onChange={amendment.setGid} />
+        {amendment.view && (
+          <div className="grid">
+            <AmendmentOverview view={amendment.view} />
+            <DraftsTable view={amendment.view} personMap={personMap} />
+            <SecretaryAmendmentCard
+              view={amendment.view}
+              eligibility={amendment.eligibility}
+              reload={amendment.reload}
+            />
+            <AmendmentReviewCard
+              view={amendment.view}
+              reviews={amendment.reviews}
+              reload={amendment.reload}
+            />
+            <div className="grid cols-2">
+              <AmendmentNotesCard notes={amendment.notes} />
+              <AmendmentDenialsCard denials={amendment.denials} />
+            </div>
+          </div>
+        )}
+      </Card>
     </div>
   );
 }

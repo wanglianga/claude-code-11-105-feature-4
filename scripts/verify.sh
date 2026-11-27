@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 本地一键验证：重建测试库 → 后端 14 个场景测试 → 前端类型检查与构建
+# 本地一键验证：重建测试库 → 后端 23 个场景测试（14 表决 + 9 联署）→ 前端类型检查与构建
 set -euo pipefail
 
 PSQL=/opt/postgresql-18/bin/psql

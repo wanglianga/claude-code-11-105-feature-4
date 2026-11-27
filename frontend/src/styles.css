@@ -65,6 +65,12 @@ body {
 }
 .badge.issued, .badge.active { background: var(--primary-soft); color: var(--primary); }
 .badge.resolved { background: var(--violet-soft); color: var(--violet); }
+.badge.collecting, .badge.passed, .badge.accepted { background: var(--green-soft); color: var(--green); }
+.badge.processed, .badge.closed, .badge.cosmetic { background: var(--amber-soft); color: var(--amber); }
+.badge.draft, .badge.amended, .badge.pending { background: var(--amber-soft); color: var(--amber); }
+.badge.rejected, .badge.invalidated, .badge.ineligible, .badge.not_accepted {
+  background: var(--red-soft); color: var(--red);
+}
 
 button {
   font: inherit; padding: 7px 14px; border-radius: 8px;

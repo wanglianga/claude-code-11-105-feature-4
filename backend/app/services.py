@@ -59,10 +59,12 @@ def log_denial(
     actor: Person | None = None,
     proposal: Proposal | None = None,
     payload: dict | None = None,
+    group_id: int | None = None,
 ) -> None:
     db.add(
         DenialEvent(
             proposal_id=proposal.id if proposal else None,
+            amendment_group_id=group_id,
             actor_id=actor.id if actor else None,
             endpoint=endpoint,
             payload_json=json.dumps(payload or {}, ensure_ascii=False, default=str),
@@ -81,8 +83,9 @@ def deny(
     actor: Person | None = None,
     proposal: Proposal | None = None,
     payload: dict | None = None,
+    group_id: int | None = None,
 ) -> None:
-    log_denial(db, endpoint, reason_code, reason_detail, actor, proposal, payload)
+    log_denial(db, endpoint, reason_code, reason_detail, actor, proposal, payload, group_id)
     db.commit()
     raise HTTPException(http_status, f"[{reason_code}] {reason_detail}")
 
@@ -93,9 +96,16 @@ def add_note(
     body: str,
     proposal_id: int | None = None,
     recipient_id: int | None = None,
+    group_id: int | None = None,
 ) -> None:
     db.add(
-        HandlingNote(proposal_id=proposal_id, recipient_id=recipient_id, title=title, body=body)
+        HandlingNote(
+            proposal_id=proposal_id,
+            amendment_group_id=group_id,
+            recipient_id=recipient_id,
+            title=title,
+            body=body,
+        )
     )
 
 

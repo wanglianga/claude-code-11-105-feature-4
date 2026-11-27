@@ -1,6 +1,16 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { api } from "../api";
 import {
+  AcceptanceRecordsCard,
+  AmendmentDenialsCard,
+  AmendmentGroupPicker,
+  AmendmentNotesCard,
+  AmendmentOverview,
+  AmendmentReviewCard,
+  DraftsTable,
+} from "../amendments/AmendmentPanels";
+import { useAmendmentData } from "../amendments/useAmendments";
+import {
   Card,
   CHOICE_LABEL,
   DenialsPanel,
@@ -56,6 +66,8 @@ export default function AuditorView() {
     const t = setInterval(refresh, 5000);
     return () => clearInterval(t);
   }, [refresh]);
+
+  const amendment = useAmendmentData("auditor");
 
   return (
     <div className="grid">
@@ -161,6 +173,27 @@ export default function AuditorView() {
       </Card>
 
       <ReviewCases cases={reviews} onChange={() => notice.run(refresh)} notice={notice} />
+
+      <Card title="章程修订联署：受理记录只读核验与复核答复（不回写受理、不挪动联署）">
+        <AmendmentGroupPicker groups={amendment.groups} value={amendment.gid} onChange={amendment.setGid} />
+        {amendment.view && (
+          <div className="grid">
+            <AmendmentOverview view={amendment.view} />
+            <DraftsTable view={amendment.view} personMap={personMap} />
+            <AcceptanceRecordsCard records={amendment.records} />
+            <AmendmentReviewCard
+              view={amendment.view}
+              reviews={amendment.reviews}
+              reload={amendment.reload}
+              readonly
+            />
+            <div className="grid cols-2">
+              <AmendmentNotesCard notes={amendment.notes} />
+              <AmendmentDenialsCard denials={amendment.denials} />
+            </div>
+          </div>
+        )}
+      </Card>
     </div>
   );
 }

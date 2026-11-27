@@ -12,6 +12,11 @@ from sqlalchemy.orm import Session
 
 from .config import get_settings
 from .models import (
+    AmendmentDraft,
+    AmendmentDraftStatus,
+    AmendmentGroup,
+    AmendmentGroupStatus,
+    AmendmentRegisterEntry,
     Attendance,
     Person,
     PersonRole,
@@ -133,4 +138,68 @@ def seed_demo_data(db: Session) -> None:
                     Attendance(proposal_id=proposal_id, person_id=person.id, approved_by=sec.id)
                 )
 
+    _seed_amendment_group(db, sec, now, settings, a, b, c, d)
+
     db.commit()
+
+
+def _seed_amendment_group(db: Session, sec: Person, now, settings,
+                          a: Person, b: Person, c: Person, d: Person) -> None:
+    """章程第12条互斥修订联署组（虚构）：A/B/C/D 本次名册各 100 份，候选 P/Q/R。"""
+    from .models import ContentReviewStatus
+
+    group = db.scalar(select(AmendmentGroup).where(AmendmentGroup.code == "G1"))
+    if group is None:
+        group = AmendmentGroup(
+            code="G1",
+            title="章程第12条互斥修订联署组（虚构）",
+            clause_ref="章程第12条·董事会提名门槛",
+            acceptance_threshold=200,
+            deadline=now + timedelta(days=settings.seed_proposal_days),
+            status=AmendmentGroupStatus.collecting,
+        )
+        db.add(group)
+        db.flush()
+
+    # 本组独立名册：与议案表决名册是两次不同的登记日（虚构）
+    for person in (a, b, c, d):
+        exists = db.scalar(
+            select(AmendmentRegisterEntry).where(
+                AmendmentRegisterEntry.group_id == group.id,
+                AmendmentRegisterEntry.person_id == person.id,
+            )
+        )
+        if not exists:
+            db.add(
+                AmendmentRegisterEntry(group_id=group.id, person_id=person.id, shares=100)
+            )
+
+    def _draft(code: str, title: str, text: str, sponsor: Person) -> None:
+        if db.scalar(select(AmendmentDraft).where(AmendmentDraft.code == code)):
+            return
+        db.add(
+            AmendmentDraft(
+                group_id=group.id, code=code, title=title, sponsor_id=sponsor.id,
+                text_revision=1, current_text=text,
+                status=AmendmentDraftStatus.collecting,
+                content_review=ContentReviewStatus.pending,
+                submitted_at=now,
+            )
+        )
+
+    _draft(
+        "P", "候选P：提名门槛降至持股 3%（虚构）",
+        "第12条第1款修订为：单独或合计持有公司 3% 以上股份的股东可提名董事候选人。",
+        a,
+    )
+    _draft(
+        "Q", "候选Q：提名门槛维持 5% 并增设联名机制（虚构）",
+        "第12条第1款修订为：维持 5% 提名门槛；两名以上股东可联名提名，联名份额合并计算。",
+        b,
+    )
+    _draft(
+        "R", "候选R：提名门槛提高至 8%（虚构）",
+        "第12条第1款修订为：单独或合计持有公司 8% 以上股份的股东方可提名董事候选人。",
+        d,
+    )
+    db.flush()

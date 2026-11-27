@@ -130,6 +130,7 @@ export interface ShareView {
 export interface Note {
   id: number;
   proposal_id?: number | null;
+  amendment_group_id?: number | null;
   recipient_id?: number | null;
   title: string;
   body: string;
@@ -166,4 +167,157 @@ export interface LedgerRow {
   shareholder_id: number;
   shareholder_code: string;
   used_shares: number;
+}
+
+// ============================================================ 章程修订联署
+export interface AmendmentGroup {
+  id: number;
+  code: string;
+  title: string;
+  clause_ref: string;
+  acceptance_threshold: number;
+  deadline: string;
+  status: "collecting" | "processed";
+  processed_at?: string | null;
+}
+
+export interface AmendmentAssignment {
+  shareholder_id: number;
+  shares: number;
+  preference_rank: number;
+  used_fallback: boolean;
+}
+
+export interface AmendmentDraftView {
+  id: number;
+  code: string;
+  title: string;
+  sponsor_id: number;
+  status: "draft" | "collecting" | "amended" | "closed";
+  text_revision: number;
+  current_text: string;
+  content_review: "pending" | "passed" | "cosmetic" | "rejected";
+  content_review_note?: string | null;
+  first_choice_shares: number;
+  first_choice_supporters: number;
+  arranged_shares: number;
+  arranged_supporters: number;
+  arranged_assignments: AmendmentAssignment[];
+  threshold: number;
+  content_ready: boolean;
+  endorsement_ready: boolean;
+  register_ready: boolean;
+  missing_reasons: string[];
+  acceptance: "accepted" | "not_accepted" | null;
+}
+
+export interface AmendmentSupport {
+  threshold: number;
+  first_choice: Record<string, { shares: number; supporters: number }>;
+  arranged: Record<string, { shares: number; supporters: number }>;
+  arranged_assignments: Record<string, AmendmentAssignment[]>;
+  unassigned: Array<{ shareholder_id: number; shares: number; valid_preferences: string[]; reason: string }>;
+  fallback_used: Array<AmendmentAssignment & { draft_code: string }>;
+  suspended_bindings: Record<string, number[]>;
+  invalidated_bindings: Record<string, number[]>;
+  first_choice_retained: { people: number; shares: number; active_people: number; rate: number | null };
+  invalidated_endorsements: number;
+  ineligible_endorsements: number;
+  suspended_person_ids: number[];
+  conservation: {
+    register_total: number;
+    active_endorsed_shares: number;
+    arranged_shares: number;
+    unassigned_shares: number;
+    suspended_shares: number;
+    守恒核对: boolean;
+  };
+}
+
+export interface AmendmentGroupView {
+  group: AmendmentGroup;
+  drafts: AmendmentDraftView[];
+  support: AmendmentSupport;
+  register: Array<{
+    person_id: number;
+    code: string;
+    name: string;
+    shares: number;
+    suspended: boolean;
+  }>;
+  summary: {
+    draft_count: number;
+    first_choice_accepted_count: number;
+    arranged_accepted_count: number;
+    first_choice_retained: AmendmentSupport["first_choice_retained"];
+    conservation: AmendmentSupport["conservation"];
+  };
+  strategy_note: string;
+}
+
+export interface Endorsement {
+  id: number;
+  group_id: number;
+  shareholder: Person;
+  preference: string[];
+  bound_revisions: Record<string, number>;
+  shares_locked: number;
+  mode: "preference_list" | "first_choice_lock";
+  status: "active" | "withdrawn" | "invalidated" | "ineligible";
+  status_note?: string | null;
+  signed_at: string;
+  withdrawn_at?: string | null;
+}
+
+export interface EligibilityRecord {
+  id: number;
+  person_id: number;
+  person_code: string;
+  person_name: string;
+  reason: string;
+  active: boolean;
+  suspended_at: string;
+  restored_at?: string | null;
+}
+
+export interface AmendmentTextHistory {
+  id: number;
+  draft_id: number;
+  old_revision: number;
+  new_revision: number;
+  change_kind: "substantive" | "cosmetic";
+  old_text: string;
+  new_text: string;
+  diff_note: string;
+  changed_by: number;
+  created_at: string;
+}
+
+export interface AcceptanceRecord {
+  id: number;
+  group_id: number;
+  draft_id: number;
+  first_choice_shares: number;
+  first_choice_supporters: number;
+  arranged_shares: number;
+  arranged_supporters: number;
+  arranged_assignments: AmendmentAssignment[];
+  content_ready: boolean;
+  endorsement_ready: boolean;
+  register_ready: boolean;
+  missing_reasons: string[];
+  decision: "accepted" | "not_accepted";
+}
+
+export interface AmendmentReviewCase {
+  id: number;
+  group_id: number;
+  draft_id?: number | null;
+  requester_id: number;
+  title: string;
+  detail: string;
+  status: "open" | "resolved";
+  resolution?: string | null;
+  created_at: string;
+  resolved_at?: string | null;
 }

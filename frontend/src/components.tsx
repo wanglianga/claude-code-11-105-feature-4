@@ -18,9 +18,21 @@ export function StatusBadge({ value }: { value: string }) {
     issued: "有效",
     voided: "已作废",
     active: "有效票",
-    withdrawn: "已退出",
+    withdrawn: "已撤回",
     late_rejected: "晚到拒收",
     resolved: "已答复",
+    collecting: "征集中",
+    processed: "已受理办理",
+    draft: "草稿",
+    amended: "实质修改待重征",
+    closed: "已关闭",
+    passed: "审核通过",
+    rejected: "审核不通过",
+    cosmetic: "排版修复",
+    invalidated: "已失效待重签",
+    ineligible: "资格暂停不计",
+    accepted: "已受理",
+    not_accepted: "未受理",
   };
   return <span className={`badge ${value}`}>{map[value] ?? value}</span>;
 }

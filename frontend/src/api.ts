@@ -1,9 +1,16 @@
 import type {
+  AcceptanceRecord,
+  AmendmentGroup,
+  AmendmentGroupView,
+  AmendmentReviewCase,
+  AmendmentTextHistory,
   Ballot,
   Choice,
   Credential,
   Delegation,
   Denial,
+  EligibilityRecord,
+  Endorsement,
   LedgerRow,
   Note,
   Person,
@@ -139,4 +146,94 @@ export const api = {
     request<LedgerRow[]>("GET", `/api/audit/ledger?proposal_id=${proposal_id}`),
   auditDenials: (proposal_id?: number) =>
     request<Denial[]>("GET", `/api/audit/denials${proposal_id ? `?proposal_id=${proposal_id}` : ""}`),
+
+  // ---------------- 章程修订联署
+  amendmentGroups: () => request<AmendmentGroup[]>("GET", "/api/amendments/groups"),
+  amendmentGroupView: (gid: number) =>
+    request<AmendmentGroupView>("GET", `/api/amendments/groups/${gid}/view`),
+  amendmentTextHistory: (draftId: number) =>
+    request<AmendmentTextHistory[]>(`GET`, `/api/amendments/drafts/${draftId}/text-history`),
+
+  createDraft: (group_id: number, code: string, title: string, text: string) =>
+    request<{ id: number; code: string; status: string }>("POST", "/api/amendments/drafts", {
+      group_id,
+      code,
+      title,
+      text,
+    }),
+  submitDraft: (draft_id: number) =>
+    request<{ id: number; code: string; status: string }>(
+      "POST",
+      "/api/amendments/drafts/submit",
+      { draft_id },
+    ),
+  reviseDraft: (
+    draft_id: number,
+    new_text: string,
+    change_kind: "substantive" | "cosmetic",
+    diff_note: string,
+  ) =>
+    request<{ id: number; code: string; status: string; text_revision: number }>(
+      "POST",
+      "/api/amendments/drafts/revise",
+      { draft_id, new_text, change_kind, diff_note },
+    ),
+
+  signEndorsement: (group_id: number, preference: string[], mode: string) =>
+    request<Endorsement>("POST", "/api/amendments/endorsements", {
+      group_id,
+      preference,
+      mode,
+    }),
+  withdrawEndorsement: (group_id: number) =>
+    request<Endorsement>("POST", "/api/amendments/endorsements/withdraw", { group_id }),
+  endorsements: (group_id?: number) =>
+    request<Endorsement[]>(
+      "GET",
+      `/api/amendments/endorsements${group_id ? `?group_id=${group_id}` : ""}`,
+    ),
+
+  reviewContent: (draft_id: number, verdict: "passed" | "rejected", note?: string) =>
+    request<{ id: number; content_review: string }>(
+      "POST",
+      "/api/secretary/amendments/content-review",
+      { draft_id, verdict, note },
+    ),
+  setEligibility: (group_id: number, person_code: string, suspend: boolean, reason: string) =>
+    request<{ ok: boolean; active: boolean }>(
+      "POST",
+      "/api/secretary/amendments/eligibility",
+      { group_id, person_code, suspend, reason },
+    ),
+  eligibilityList: (gid: number) =>
+    request<EligibilityRecord[]>("GET", `/api/amendments/groups/${gid}/eligibility`),
+  adjustAmendmentDeadline: (group_id: number, new_deadline: string) =>
+    request<{ id: number; deadline: string; status: string }>(
+      "POST",
+      "/api/secretary/amendments/deadline",
+      { group_id, new_deadline },
+    ),
+  acceptanceRecords: (gid: number) =>
+    request<AcceptanceRecord[]>(
+      "GET",
+      `/api/secretary/amendments/acceptance-records?group_id=${gid}`,
+    ),
+
+  createAmendmentReview: (group_id: number, draft_id: number | null, title: string, detail: string) =>
+    request<AmendmentReviewCase>("POST", "/api/amendments/reviews", {
+      group_id,
+      draft_id,
+      title,
+      detail,
+    }),
+  resolveAmendmentReview: (case_id: number, resolution: string) =>
+    request<AmendmentReviewCase>("POST", "/api/amendments/reviews/resolve", {
+      case_id,
+      resolution,
+    }),
+  amendmentReviews: (group_id?: number) =>
+    request<AmendmentReviewCase[]>(
+      "GET",
+      `/api/amendments/reviews${group_id ? `?group_id=${group_id}` : ""}`,
+    ),
 };
